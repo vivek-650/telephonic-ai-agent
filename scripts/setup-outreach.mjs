@@ -32,10 +32,12 @@ const definition = {
         allow_greeting_interrupt: true, greeting_interrupt_min_words: 2,
         prompt: readFileSync(path.join(ROOT, 'dograh', 'outreach', 'partner-outreach-prompt.txt'), 'utf8').trim(),
         allow_interrupt: true, add_global_prompt: false, extraction_enabled: true,
-        extraction_prompt: 'Extract only what was actually said on the call. Use an empty value or false when it was not discussed; never guess.',
+        // The agent's lines are what it generated, not what was heard: callers often hung up mid-line, and the old prompt
+        // read those cut-off introductions as interest. RecruitX Voice re-checks every outcome against the timeline anyway.
+        extraction_prompt: 'Extract only what the OTHER PERSON actually said in their own words. The agent lines show what the agent tried to say; the caller may have hung up before hearing them, so never treat the agent words as the caller answer. Replies like haan, ji, yes, boliye, bataiye or hello only mean they are listening, never interest. Use an empty value or false when it was not said; never guess.',
         extraction_variables: [
-          v('reached_agency', 'boolean', 'True if the person confirmed this is the agency (or speaks for it).'),
-          v('interested', 'string', 'One of: yes, maybe, no, not_reached. yes = agreed to a meeting or clearly interested; maybe = wants details first or unsure.'),
+          v('reached_agency', 'boolean', 'True only if the person said this is the agency or that they speak for it.'),
+          v('interested', 'string', 'One of: yes, maybe, no, not_reached. yes = in their own words they agreed to a meeting or a demo after hearing why we called; maybe = in their own words they asked for details or said to call later; no = they said no; not_reached = everything else, including only haan, ji, yes or hello, hanging up, or the call ending before they answered.'),
           v('meeting_time', 'string', 'The day and time agreed for the 15-minute meeting, in their words. Empty if none.'),
           v('contact_name', 'string', 'Name of the person to meet or who spoke, if given.'),
           v('contact_role', 'string', 'Their role at the agency (owner, HR manager...), if given.'),
@@ -46,7 +48,7 @@ const definition = {
           v('current_software', 'string', 'The HR, recruitment or HRMS software they said they use now, and what they like about it. Empty if not mentioned.'),
           v('do_not_call', 'boolean', 'True if they asked not to be called again.'),
           v('language_used', 'string', 'Main language the other person spoke: hindi, gujarati or english.'),
-          v('summary', 'string', 'One or two sentences on how the call went, for a reviewer.'),
+          v('summary', 'string', 'One or two sentences on what the other person actually said and how the call ended (for example: they said haan, then hung up during the introduction). Never describe what the agent planned to say as having happened.'),
         ],
       },
     },
