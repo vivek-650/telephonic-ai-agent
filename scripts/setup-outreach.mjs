@@ -28,7 +28,7 @@ const definition = {
       id: 'start', type: 'startCall', position: { x: 0, y: 0 },
       data: {
         // spoken the moment the call is answered, without waiting for an AI reply
-        name: 'Outreach', greeting_type: 'text', greeting: 'Hello, kya main {{agency_name}} se baat kar rahi hoon?', // always the agency's own name; a lead without one is refused at import
+        name: 'Outreach', greeting_type: 'text', greeting: 'Hello, main Kiara, RecruitX se. Kya {{agency_name}} se baat ho rahi hai?', // who is calling, then the agency's own name (a lead without one is refused at import); 7 of 76 callers asked "kaun?" after the old line, which named only them
         allow_greeting_interrupt: true, greeting_interrupt_min_words: 2,
         prompt: readFileSync(path.join(ROOT, 'dograh', 'outreach', 'partner-outreach-prompt.txt'), 'utf8').trim(),
         allow_interrupt: true, add_global_prompt: false, extraction_enabled: true,
