@@ -12,7 +12,7 @@ const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 loadEnvFile(ROOT);
 const arg = k => process.argv.find(a => a.startsWith(`--${k}=`))?.split('=').slice(1).join('=');
 const NAME = 'RecruitX partner outreach';
-const STACK = arg('stack') || 'Hirevox voice: Deepgram + Dograh AI + Rumik';
+const STACK = arg('stack') || process.env.OUTREACH_STACK || 'Hirevox voice: Deepgram + Dograh AI + Oogam';
 
 async function call(method, p, body) {
   const r = await fetch(`${DOGRAH.base}${p}`, { method, headers: { 'Content-Type': 'application/json', 'X-API-Key': DOGRAH.apiKey }, body: body ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(30000) });
@@ -27,8 +27,8 @@ const definition = {
     {
       id: 'start', type: 'startCall', position: { x: 0, y: 0 },
       data: {
-        // spoken the moment the call is answered, without waiting for an AI reply (dograh/outreach/opening-lines.mjs)
-        name: 'Outreach', greeting_type: 'text', greeting: '{{opening_line | fallback:Hello, kya main aapki agency se baat kar rahi hoon?}}',
+        // spoken the moment the call is answered, without waiting for an AI reply
+        name: 'Outreach', greeting_type: 'text', greeting: 'Hello, kya main {{agency_name}} se baat kar rahi hoon?', // always the agency's own name; a lead without one is refused at import
         allow_greeting_interrupt: true, greeting_interrupt_min_words: 2,
         prompt: readFileSync(path.join(ROOT, 'dograh', 'outreach', 'partner-outreach-prompt.txt'), 'utf8').trim(),
         allow_interrupt: true, add_global_prompt: false, extraction_enabled: true,
@@ -60,6 +60,8 @@ const stack = configs.find(c => c.name === STACK);
 if (!stack) throw new Error(`No model configuration named "${STACK}". Run scripts/setup-voice-stack.mjs first.`);
 const workflow_configurations = {
   max_call_duration: 180, max_user_idle_timeout: 10,
+  // End the caller's turn after 0.45 s of quiet instead of 0.6 s: about 0.15 s off every reply.
+  user_speech_timeout: 0.45,
   voicemail_detection: { enabled: true, voicemail_action: 'hangup' },
   model_configuration_override: { model_configuration_uuid: stack.uuid },
 };
