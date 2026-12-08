@@ -3,7 +3,7 @@
 // variable. Calls without it fall back to the Hindi line in scripts/setup-outreach.mjs.
 const LINES = {
   gujarati: a => `Hello, shu hu ${a} sathe vaat kari rahi chu?`,
-  hindi: a => `Hello, kya main ${a} se baat kar rahi hoon?`,
+  hindi: a => `Hello, main Kiara, RecruitX se. Kya ${a} se baat ho rahi hai?`,
   english: a => `Hello, am I speaking with ${a}?`,
 };
 

@@ -14,7 +14,7 @@ const CAMPAIGN = Number(arg('campaign', '1'));
 const LINE = arg('line', 'VoiceLink');
 const VOICE = arg('voice', 'Oogam');
 const LANGUAGE = arg('language', 'hindi');
-const OPENING = { hindi: 'Hello, kya main ', gujarati: 'Hello, shu hu ', english: 'Hello, am I speaking' }[LANGUAGE];
+const OPENING = { hindi: 'Hello, main Kiara, RecruitX se. Kya ', gujarati: 'Hello, shu hu ', english: 'Hello, am I speaking' }[LANGUAGE];
 
 if (!DOGRAH.base || !DOGRAH.apiKey) throw new Error('Set DOGRAH_BASE_URL and DOGRAH_API_KEY first.');
 const get = async p => {
