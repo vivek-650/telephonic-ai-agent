@@ -51,10 +51,15 @@ check('WARN', 'Calls are capped at 3 minutes', (wf.workflow_configurations?.max_
 
 const leads = await get(`/campaign/${CAMPAIGN}/leads`);
 const waiting = leads.leads.filter(l => ['not_called', 'retry_scheduled'].includes(l.status));
+// The greeting is spoken the moment the call is answered: it must be in the call language
+// and name the agency, so every waiting lead needs a name for it.
+const greeting = String(wf.workflow_definition?.nodes?.find(n => n.type === 'startCall')?.data?.greeting || '');
+check('FAIL', `Greeting is in ${LANGUAGE} and names the agency`, greeting.startsWith(OPENING) && greeting.includes('{{agency_name'), `greeting: ${greeting}`);
 // next_call_details = the row that will actually be dialled (a waiting retry keeps its own copy).
-const wrong = waiting.filter(l => !String((l.next_call_details || l.details)?.opening_line || '').startsWith(OPENING));
-check('FAIL', `Every waiting lead opens in ${LANGUAGE}`, wrong.length === 0,
-  `${waiting.length} waiting, ${wrong.length} not in ${LANGUAGE}${wrong.length ? `: ${wrong.slice(0, 3).map(l => l.name).join(', ')}` : ''}`);
+const unnamed = waiting.filter(l => !String((l.next_call_details || l.details)?.agency_name || '').trim());
+check('FAIL', 'Every waiting lead has an agency name for the greeting', unnamed.length === 0,
+  `${waiting.length} waiting, ${unnamed.length} without a name${unnamed.length ? `: ${unnamed.slice(0, 3).map(l => l.phone_number).join(', ')}` : ''}`);
+check('WARN', 'Turn-end wait is short', (wf.workflow_configurations?.user_speech_timeout ?? 0.6) <= 0.5, `user_speech_timeout: ${wf.workflow_configurations?.user_speech_timeout ?? '0.6 (default)'} s`);
 check('WARN', 'Lead sheet synced without errors', !leads.source_sync_error, leads.source_sync_error || `last read ${leads.source_last_synced_at}`);
 
 const dograh = await get('/organizations/billing/credits').catch(() => null);
