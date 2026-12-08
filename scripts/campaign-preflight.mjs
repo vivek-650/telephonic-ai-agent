@@ -75,7 +75,17 @@ if (VOICE === 'Oogam' && process.env.OOGAM_API_KEY) {
   check('FAIL', 'Oogam key works', r?.ok, r ? `HTTP ${r.status}` : 'unreachable');
 }
 
+// The caller number must still belong to the account: on 8 Dec 2026 VoiceLink refused every dial with
+// "DID is not assigned to any client". VoiceLink has no API to list an account's numbers.
+const lines = await get('/organizations/telephony-configs').catch(() => null);
+const lineId = (lines?.configurations || lines?.items || lines || []).find?.(x => x.name === c.telephony_configuration_name)?.id;
+const nums = lineId ? await get(`/organizations/telephony-configs/${lineId}/phone-numbers`).catch(() => null) : null;
+const numList = Array.isArray(nums) ? nums : (nums?.phone_numbers || nums?.items || []);
+const callerIds = numList.filter(n => n.is_active !== false).map(n => n.address_normalized || n.address);
+check('FAIL', 'Phone line has an active caller number', callerIds.length > 0, callerIds.join(', ') || 'none');
+
 const MANUAL = [
+  `${LINE} caller number ${callerIds.join(', ') || '(none)'}: check in the ${LINE} dashboard that it is still assigned to your account.`,
   `${LINE} balance: check it is topped up (it cannot be read from here).`,
   `${VOICE} credit: check the dashboard; a voice that runs out mid-call leaves callers in silence.`,
 ];
