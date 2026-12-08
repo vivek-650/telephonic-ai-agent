@@ -17,7 +17,8 @@
     "doctor": "node scripts/doctor.mjs",
     "seed": "node --experimental-sqlite --no-warnings scripts/seed-demo.mjs",
     "setup:dograh": "node scripts/setup-dograh.mjs",
-    "voice:setup": "node scripts/setup-voice-stack.mjs"
+    "voice:setup": "node scripts/setup-voice-stack.mjs",
+    "campaign:check": "node scripts/campaign-preflight.mjs"
   },
   "description": "AI interview platform: candidates apply, an AI recruiter interviews them by voice, an explainable rubric scores them, recruiters decide. Next.js + Node.",
   "license": "MIT",
